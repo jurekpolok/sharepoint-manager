@@ -1,0 +1,20 @@
+# Weekly version updates for the GitHub Actions and the dashboard frontend's npm packages.
+# The Python requirements are generated with hashes by `uv pip compile` (see CONTRIBUTING.md), which Dependabot
+# can't regenerate, so Python gets Dependabot's security updates only (on in the repository settings).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /dashboard/prototype
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]

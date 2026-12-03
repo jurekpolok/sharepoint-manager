@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change or a new check.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public: describe the need with made-up examples (`contoso`), never your organisation's real
+        names or figures. Remember the scanner stays read-only (CONTRIBUTING.md).
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need, and why
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: Optional. Note any new permission or personal data it would need.
