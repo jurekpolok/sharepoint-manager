@@ -1,0 +1,1416 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "SharePoint Manager data model: state tables and log tables",
+    "quality_profile": "standard",
+    "output": ".archify/erd-data-model-20261112-135653/data-model.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/jurekpolok/sharepoint-manager.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "343f8fcdf93e98e0e824c2de3c2def97324b942f"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 48
+  },
+  "entities": [
+    {
+      "id": "spmsites",
+      "label": "spmsites",
+      "sublabel": "one row per site collection",
+      "tag": "State: scope and cursors",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "'site'",
+          "key": "pk"
+        },
+        {
+          "name": "RowKey",
+          "type": "siteId",
+          "key": "pk"
+        },
+        {
+          "name": "inScope",
+          "type": "bool"
+        },
+        {
+          "name": "url",
+          "type": "string, in scope only"
+        },
+        {
+          "name": "title",
+          "type": "string, in scope only"
+        },
+        {
+          "name": "firstSeen",
+          "type": "time"
+        },
+        {
+          "name": "lastDiscovered",
+          "type": "time"
+        },
+        {
+          "name": "drivesListed",
+          "type": "time"
+        },
+        {
+          "name": "lastChecked",
+          "type": "time"
+        },
+        {
+          "name": "storageHistoryJson",
+          "type": "json"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 235,
+          "end_line": 242
+        },
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 140,
+          "end_line": 148,
+          "label": "fields set at discovery"
+        },
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 321,
+          "end_line": 326,
+          "label": "history, lastChecked"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmdrives",
+      "label": "spmdrives",
+      "sublabel": "one row per document library",
+      "tag": "State: scope and cursors",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "'drive'",
+          "key": "pk"
+        },
+        {
+          "name": "RowKey",
+          "type": "driveId",
+          "key": "pk"
+        },
+        {
+          "name": "siteId",
+          "type": "string",
+          "key": "fk",
+          "references": "spmsites.RowKey"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "web",
+          "type": "subsite URL"
+        },
+        {
+          "name": "status",
+          "type": "scan state"
+        },
+        {
+          "name": "cursor",
+          "type": "delta link"
+        },
+        {
+          "name": "generation",
+          "type": "int"
+        },
+        {
+          "name": "countersJson",
+          "type": "json"
+        },
+        {
+          "name": "buildingJson",
+          "type": "json"
+        },
+        {
+          "name": "beforeJson",
+          "type": "json"
+        },
+        {
+          "name": "resyncReason",
+          "type": "string"
+        },
+        {
+          "name": "fullStarted",
+          "type": "time"
+        },
+        {
+          "name": "pausedAt",
+          "type": "time"
+        },
+        {
+          "name": "pendingReset",
+          "type": "reason"
+        },
+        {
+          "name": "lastSuccess",
+          "type": "time"
+        },
+        {
+          "name": "failures",
+          "type": "int"
+        },
+        {
+          "name": "lastError",
+          "type": "string"
+        },
+        {
+          "name": "maxPageSize",
+          "type": "int"
+        },
+        {
+          "name": "probeJson",
+          "type": "json"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 244,
+          "end_line": 251
+        },
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 176,
+          "end_line": 182,
+          "label": "created"
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 142,
+          "end_line": 155,
+          "label": "full-pass fields"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmlease",
+      "label": "spmlease",
+      "sublabel": "one run at a time",
+      "tag": "State: scope and cursors",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "'lease'",
+          "key": "pk"
+        },
+        {
+          "name": "RowKey",
+          "type": "'scanner'",
+          "key": "pk"
+        },
+        {
+          "name": "owner",
+          "type": "run id"
+        },
+        {
+          "name": "expires",
+          "type": "epoch seconds"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 325,
+          "end_line": 347
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmitems",
+      "label": "spmitems",
+      "sublabel": "every file and folder, no names",
+      "tag": "State: item index",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "driveId",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "spmdrives.RowKey"
+        },
+        {
+          "name": "RowKey",
+          "type": "itemId",
+          "key": "pk"
+        },
+        {
+          "name": "isFolder",
+          "type": "bool"
+        },
+        {
+          "name": "parentId",
+          "type": "string"
+        },
+        {
+          "name": "size",
+          "type": "int64"
+        },
+        {
+          "name": "ext",
+          "type": "string"
+        },
+        {
+          "name": "hash",
+          "type": "hex quickXorHash"
+        },
+        {
+          "name": "lastModified",
+          "type": "time"
+        },
+        {
+          "name": "eTag",
+          "type": "string"
+        },
+        {
+          "name": "generation",
+          "type": "int"
+        },
+        {
+          "name": "category",
+          "type": "string"
+        },
+        {
+          "name": "isLarge",
+          "type": "bool"
+        },
+        {
+          "name": "isCold",
+          "type": "bool"
+        },
+        {
+          "name": "flagged",
+          "type": "bool"
+        },
+        {
+          "name": "firstFlagged",
+          "type": "time"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 254,
+          "end_line": 278
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 182,
+          "end_line": 193,
+          "label": "the record"
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 224,
+          "end_line": 227,
+          "label": "classification"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmfindings",
+      "label": "spmfindings",
+      "sublabel": "flagged files only, with names",
+      "tag": "State: item index",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "driveId",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "spmdrives.RowKey"
+        },
+        {
+          "name": "RowKey",
+          "type": "itemId",
+          "key": "pk"
+        },
+        {
+          "name": "siteId",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "file name"
+        },
+        {
+          "name": "webUrl",
+          "type": "link"
+        },
+        {
+          "name": "size",
+          "type": "int64"
+        },
+        {
+          "name": "ext",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string"
+        },
+        {
+          "name": "isLarge",
+          "type": "bool"
+        },
+        {
+          "name": "isCold",
+          "type": "bool"
+        },
+        {
+          "name": "lastModified",
+          "type": "time"
+        },
+        {
+          "name": "eTag",
+          "type": "string"
+        },
+        {
+          "name": "firstSeen",
+          "type": "time"
+        },
+        {
+          "name": "urlAsOf",
+          "type": "time"
+        },
+        {
+          "name": "typesJson",
+          "type": "json"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 281,
+          "end_line": 293
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 270,
+          "end_line": 275,
+          "label": "fields written at ingest"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmhashes",
+      "label": "spmhashes",
+      "sublabel": "duplicate index",
+      "tag": "State: item index",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "hash_size",
+          "key": "pk"
+        },
+        {
+          "name": "RowKey",
+          "type": "driveId_itemId",
+          "key": "pk"
+        },
+        {
+          "name": "siteId",
+          "type": "string"
+        },
+        {
+          "name": "driveId",
+          "type": "string",
+          "key": "fk",
+          "references": "spmdrives.RowKey"
+        },
+        {
+          "name": "itemId",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 296,
+          "end_line": 312
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 279,
+          "end_line": 286,
+          "label": "written for large files"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "spmversions",
+      "label": "spmversions",
+      "sublabel": "version check of large files",
+      "tag": "State: item index",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "PartitionKey",
+          "type": "'version'",
+          "key": "pk"
+        },
+        {
+          "name": "RowKey",
+          "type": "driveId_itemId",
+          "key": "pk"
+        },
+        {
+          "name": "hashKey",
+          "type": "string"
+        },
+        {
+          "name": "checkedAt",
+          "type": "time"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "bytes",
+          "type": "int64"
+        },
+        {
+          "name": "heavy",
+          "type": "bool"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scanner/spm/state.py",
+          "line": 315,
+          "end_line": 322
+        },
+        {
+          "path": "scanner/spm/checks.py",
+          "line": 445,
+          "end_line": 447,
+          "label": "fields"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "SPM_RunLog_CL",
+      "width": 256,
+      "label": "SPM_RunLog_CL",
+      "sublabel": "kept 365 days",
+      "tag": "Logs: per run",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "RunId",
+          "type": "string"
+        },
+        {
+          "name": "RunType",
+          "type": "string"
+        },
+        {
+          "name": "Status",
+          "type": "string"
+        },
+        {
+          "name": "DurationSec",
+          "type": "real"
+        },
+        {
+          "name": "LibrariesProcessed",
+          "type": "int"
+        },
+        {
+          "name": "LibrariesBaseline",
+          "type": "int"
+        },
+        {
+          "name": "LibrariesResync",
+          "type": "int"
+        },
+        {
+          "name": "LibrariesFailed",
+          "type": "int"
+        },
+        {
+          "name": "ItemsProcessed",
+          "type": "long"
+        },
+        {
+          "name": "Requests",
+          "type": "long"
+        },
+        {
+          "name": "EstimatedRU",
+          "type": "long"
+        },
+        {
+          "name": "Throttled",
+          "type": "int"
+        },
+        {
+          "name": "Errors",
+          "type": "int"
+        },
+        {
+          "name": "Notes",
+          "type": "string"
+        },
+        {
+          "name": "Probes",
+          "type": "dynamic"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 5,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "SPM_SiteStorage_CL",
+      "width": 256,
+      "label": "SPM_SiteStorage_CL",
+      "sublabel": "kept 730 days",
+      "tag": "Logs: per run",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "RunId",
+          "type": "string",
+          "key": "fk",
+          "references": "SPM_RunLog_CL.RunId"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "StorageUsedBytes",
+          "type": "long"
+        },
+        {
+          "name": "StorageQuotaBytes",
+          "type": "long"
+        },
+        {
+          "name": "RecycleBinBytes",
+          "type": "long"
+        },
+        {
+          "name": "Source",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 27,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "SPM_Changes_CL",
+      "width": 256,
+      "label": "SPM_Changes_CL",
+      "sublabel": "kept 730 days",
+      "tag": "Logs: per run",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "RunId",
+          "type": "string",
+          "key": "fk",
+          "references": "SPM_RunLog_CL.RunId"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "DriveId",
+          "type": "string"
+        },
+        {
+          "name": "Category",
+          "type": "string"
+        },
+        {
+          "name": "CreatedCount",
+          "type": "long"
+        },
+        {
+          "name": "CreatedBytes",
+          "type": "long"
+        },
+        {
+          "name": "ModifiedCount",
+          "type": "long"
+        },
+        {
+          "name": "ModifiedNetBytes",
+          "type": "long"
+        },
+        {
+          "name": "DeletedCount",
+          "type": "long"
+        },
+        {
+          "name": "DeletedBytes",
+          "type": "long"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 40,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "SPM_FileEvents_CL",
+      "width": 256,
+      "label": "SPM_FileEvents_CL",
+      "sublabel": "kept 90 days",
+      "tag": "Logs: per run",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "RunId",
+          "type": "string",
+          "key": "fk",
+          "references": "SPM_RunLog_CL.RunId"
+        },
+        {
+          "name": "EventId",
+          "type": "string"
+        },
+        {
+          "name": "EventType",
+          "type": "string"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "DriveId",
+          "type": "string"
+        },
+        {
+          "name": "ItemId",
+          "type": "string"
+        },
+        {
+          "name": "FileName",
+          "type": "string"
+        },
+        {
+          "name": "WebUrl",
+          "type": "string"
+        },
+        {
+          "name": "Extension",
+          "type": "string"
+        },
+        {
+          "name": "Category",
+          "type": "string"
+        },
+        {
+          "name": "SizeBytes",
+          "type": "long"
+        },
+        {
+          "name": "IsLarge",
+          "type": "boolean"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 57,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "SPM_Sites_CL",
+      "width": 256,
+      "label": "SPM_Sites_CL",
+      "sublabel": "kept 730 days",
+      "tag": "Logs: daily snapshot",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "SnapshotDate",
+          "type": "datetime"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "SiteUrl",
+          "type": "string"
+        },
+        {
+          "name": "SiteTitle",
+          "type": "string"
+        },
+        {
+          "name": "Template",
+          "type": "string"
+        },
+        {
+          "name": "IsGroupConnected",
+          "type": "boolean"
+        },
+        {
+          "name": "LastContentActivity",
+          "type": "datetime"
+        },
+        {
+          "name": "IsStale",
+          "type": "boolean"
+        },
+        {
+          "name": "StorageUsedBytes",
+          "type": "long"
+        },
+        {
+          "name": "FileBytes",
+          "type": "long"
+        },
+        {
+          "name": "VersionOverheadBytes",
+          "type": "long"
+        },
+        {
+          "name": "VersionOverheadSource",
+          "type": "string"
+        },
+        {
+          "name": "RecycleBinBytes",
+          "type": "long"
+        },
+        {
+          "name": "FileCount",
+          "type": "long"
+        },
+        {
+          "name": "LibraryCount",
+          "type": "int"
+        },
+        {
+          "name": "NonStandardLibraries",
+          "type": "int"
+        },
+        {
+          "name": "VersionHeavyLibraries",
+          "type": "int"
+        },
+        {
+          "name": "SiteVersionPolicyMode",
+          "type": "string"
+        },
+        {
+          "name": "SiteMajorVersionLimit",
+          "type": "int"
+        },
+        {
+          "name": "IsSiteVersionCompliant",
+          "type": "boolean"
+        },
+        {
+          "name": "Growth1dBytes",
+          "type": "long"
+        },
+        {
+          "name": "GrowthUsualBytes",
+          "type": "long"
+        },
+        {
+          "name": "IsGrowthAnomaly",
+          "type": "boolean"
+        },
+        {
+          "name": "ColdBytes",
+          "type": "long"
+        },
+        {
+          "name": "BytesByCategory",
+          "type": "dynamic"
+        },
+        {
+          "name": "FilesByType",
+          "type": "dynamic"
+        },
+        {
+          "name": "TopExtensions",
+          "type": "dynamic"
+        },
+        {
+          "name": "ChecksFailed",
+          "type": "dynamic"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 101,
+          "end_line": 134
+        }
+      ]
+    },
+    {
+      "id": "SPM_Tenant_CL",
+      "width": 256,
+      "label": "SPM_Tenant_CL",
+      "sublabel": "kept 730 days",
+      "tag": "Logs: daily snapshot",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "SnapshotDate",
+          "type": "datetime"
+        },
+        {
+          "name": "UsedBytes",
+          "type": "long"
+        },
+        {
+          "name": "UsedSource",
+          "type": "string"
+        },
+        {
+          "name": "SitesRead",
+          "type": "int"
+        },
+        {
+          "name": "SitesNotRead",
+          "type": "int"
+        },
+        {
+          "name": "SitesExcluded",
+          "type": "int"
+        },
+        {
+          "name": "IsComplete",
+          "type": "boolean"
+        },
+        {
+          "name": "InScopeUsedBytes",
+          "type": "long"
+        },
+        {
+          "name": "QuotaBytes",
+          "type": "long"
+        },
+        {
+          "name": "PercentUsed",
+          "type": "real"
+        },
+        {
+          "name": "QuotaSource",
+          "type": "string"
+        },
+        {
+          "name": "QuotaConfirmedDate",
+          "type": "datetime"
+        },
+        {
+          "name": "SiteCount",
+          "type": "int"
+        },
+        {
+          "name": "FileBytes",
+          "type": "long"
+        },
+        {
+          "name": "RecycleFirstStageBytes",
+          "type": "long"
+        },
+        {
+          "name": "RecycleSecondStageBytes",
+          "type": "long"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 161,
+          "end_line": 182
+        }
+      ]
+    },
+    {
+      "id": "SPM_RecycleBins_CL",
+      "width": 256,
+      "label": "SPM_RecycleBins_CL",
+      "sublabel": "kept 730 days",
+      "tag": "Logs: daily snapshot",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "SnapshotDate",
+          "type": "datetime"
+        },
+        {
+          "name": "SiteId",
+          "type": "string",
+          "key": "fk",
+          "references": "SPM_Sites_CL.SiteId"
+        },
+        {
+          "name": "FirstStageItems",
+          "type": "long"
+        },
+        {
+          "name": "FirstStageBytes",
+          "type": "long"
+        },
+        {
+          "name": "FirstStageOldestDays",
+          "type": "int"
+        },
+        {
+          "name": "SecondStageItems",
+          "type": "long"
+        },
+        {
+          "name": "SecondStageBytes",
+          "type": "long"
+        },
+        {
+          "name": "SecondStageOldestDays",
+          "type": "int"
+        },
+        {
+          "name": "Status",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 184,
+          "end_line": 198
+        }
+      ]
+    },
+    {
+      "id": "SPM_Libraries_CL",
+      "width": 256,
+      "label": "SPM_Libraries_CL",
+      "sublabel": "kept 365 days",
+      "tag": "Logs: daily snapshot",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "SnapshotDate",
+          "type": "datetime"
+        },
+        {
+          "name": "SiteId",
+          "type": "string",
+          "key": "fk",
+          "references": "SPM_Sites_CL.SiteId"
+        },
+        {
+          "name": "DriveId",
+          "type": "string"
+        },
+        {
+          "name": "ListId",
+          "type": "string"
+        },
+        {
+          "name": "LibraryName",
+          "type": "string"
+        },
+        {
+          "name": "SubsiteUrl",
+          "type": "string"
+        },
+        {
+          "name": "ItemCount",
+          "type": "long"
+        },
+        {
+          "name": "FileBytes",
+          "type": "long"
+        },
+        {
+          "name": "FileCount",
+          "type": "long"
+        },
+        {
+          "name": "StorageBytes",
+          "type": "long"
+        },
+        {
+          "name": "VersionBytes",
+          "type": "long"
+        },
+        {
+          "name": "IsVersionHeavy",
+          "type": "boolean"
+        },
+        {
+          "name": "VersioningEnabled",
+          "type": "boolean"
+        },
+        {
+          "name": "MajorVersionLimit",
+          "type": "int"
+        },
+        {
+          "name": "MinorVersionsEnabled",
+          "type": "boolean"
+        },
+        {
+          "name": "VersionPolicyMode",
+          "type": "string"
+        },
+        {
+          "name": "IsVersionCompliant",
+          "type": "boolean"
+        },
+        {
+          "name": "ScanState",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 136,
+          "end_line": 159
+        }
+      ]
+    },
+    {
+      "id": "SPM_Findings_CL",
+      "width": 256,
+      "label": "SPM_Findings_CL",
+      "sublabel": "kept 90 days",
+      "tag": "Logs: daily findings",
+      "row": 4,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "SnapshotDate",
+          "type": "datetime"
+        },
+        {
+          "name": "FindingType",
+          "type": "string"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "DriveId",
+          "type": "string"
+        },
+        {
+          "name": "ItemId",
+          "type": "string"
+        },
+        {
+          "name": "FileName",
+          "type": "string"
+        },
+        {
+          "name": "WebUrl",
+          "type": "string"
+        },
+        {
+          "name": "Extension",
+          "type": "string"
+        },
+        {
+          "name": "Category",
+          "type": "string"
+        },
+        {
+          "name": "SizeBytes",
+          "type": "long"
+        },
+        {
+          "name": "LastModified",
+          "type": "datetime"
+        },
+        {
+          "name": "DuplicateGroup",
+          "type": "string"
+        },
+        {
+          "name": "VersionCount",
+          "type": "int"
+        },
+        {
+          "name": "VersionBytes",
+          "type": "long"
+        },
+        {
+          "name": "FirstSeen",
+          "type": "datetime"
+        },
+        {
+          "name": "UrlAsOf",
+          "type": "datetime"
+        },
+        {
+          "name": "ApprovedUntil",
+          "type": "datetime"
+        },
+        {
+          "name": "ApprovalRef",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 76,
+          "end_line": 99
+        }
+      ]
+    },
+    {
+      "id": "SPM_Actions_CL",
+      "width": 256,
+      "label": "SPM_Actions_CL",
+      "sublabel": "kept 365 days",
+      "tag": "Logs: operator",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime"
+        },
+        {
+          "name": "ActionId",
+          "type": "string"
+        },
+        {
+          "name": "ActorUpn",
+          "type": "string"
+        },
+        {
+          "name": "Action",
+          "type": "string"
+        },
+        {
+          "name": "SiteId",
+          "type": "string"
+        },
+        {
+          "name": "DriveId",
+          "type": "string"
+        },
+        {
+          "name": "ItemId",
+          "type": "string"
+        },
+        {
+          "name": "FileName",
+          "type": "string"
+        },
+        {
+          "name": "SizeBytes",
+          "type": "long"
+        },
+        {
+          "name": "Result",
+          "type": "string"
+        },
+        {
+          "name": "ErrorCode",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "schemas/tables.json",
+          "line": 200,
+          "end_line": 214
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "spmsites",
+      "to": "spmdrives",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "spmdrives",
+      "to": "spmitems",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "spmdrives",
+      "to": "spmfindings",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "spmdrives",
+      "to": "spmhashes",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "SPM_RunLog_CL",
+      "to": "SPM_SiteStorage_CL",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "SPM_RunLog_CL",
+      "to": "SPM_Changes_CL",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "SPM_RunLog_CL",
+      "to": "SPM_FileEvents_CL",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "SPM_Sites_CL",
+      "to": "SPM_Libraries_CL",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "SPM_Sites_CL",
+      "to": "SPM_RecycleBins_CL",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two stores",
+      "items": [
+        "spm* tables: Azure Table Storage, the scanner's current state, replaced in place",
+        "SPM_*_CL tables: Log Analytics, append-only history written through the Logs Ingestion API",
+        "Neither store enforces links. The lines show the main joins; the log tables also join to the state tables by SiteId, DriveId and ItemId"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "How to read the state tables",
+      "items": [
+        "Table Storage has no fixed schema: the fields shown are the ones the code writes",
+        "A field ending in Json holds a dict or list as JSON text",
+        "Keys are percent-encoded where an id holds / \\ # ? or %",
+        "storageHistoryJson holds the last 35 daily storage figures of a site"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Where file names are",
+      "items": [
+        "spmfindings: name and webUrl of flagged files only",
+        "SPM_Findings_CL, SPM_FileEvents_CL, SPM_Actions_CL: FileName and WebUrl, left empty when SPM_FILE_NAMES_IN_LOGS=false",
+        "spmitems never holds a name"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Tests and local runs. The runtime packages are constrained to the locked versions in requirements.txt.
+-c requirements.txt
+-r requirements.in
+pytest==9.1.1
+pytest-cov==7.1.0

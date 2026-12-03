@@ -1,0 +1,11 @@
+{
+  "dataSource": "api",
+  "actions": false,
+  "theme": "theme/theme.css",
+  "logo": "theme/logo.svg",
+  "locale": "en-GB",
+  "timeZone": "Europe/London",
+  "privacyController": "Contoso Ltd",
+  "privacyContact": "privacy@contoso.com",
+  "privacyNotice": "https://intranet.contoso.com/privacy/sharepoint-manager"
+}

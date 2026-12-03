@@ -1,0 +1,10 @@
+# Runtime dependencies for the Function App (Python 3.12 on Flex Consumption). Pinned; update deliberately.
+# requirements.txt is generated from this file, with every transitive package pinned and hashed (review P13/L5),
+# so the remote build installs exactly what was reviewed. After changing a pin, regenerate it from scanner/:
+#   uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes -o requirements.txt
+#   uv pip compile requirements-dev.in --universal --python-version 3.12 --generate-hashes -o requirements-dev.txt
+azure-functions==1.25.0  # 2.x needs Python 3.13; the Function App runs 3.12 (ADR-001)
+azure-identity==1.26.0
+azure-data-tables==12.7.0
+azure-monitor-ingestion==1.1.0
+httpx==0.28.1

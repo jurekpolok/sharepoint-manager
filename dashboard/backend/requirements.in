@@ -1,0 +1,8 @@
+# Runtime dependencies for the dashboard web app (Python 3.12 on App Service Linux). Pinned; update deliberately.
+# requirements.txt is generated from this file with every transitive package pinned and hashed. From dashboard/backend/:
+#   uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes -o requirements.txt
+flask==3.1.3
+gunicorn==26.2.0
+azure-identity==1.26.0
+azure-monitor-query==2.0.0
+azure-data-tables==12.7.0

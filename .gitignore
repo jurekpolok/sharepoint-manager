@@ -1,0 +1,20 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+local.settings.json
+.omc/
+.archify/
+
+# Real parameter files belong in the organisation's private deployment repository, not here.
+infra/*.bicepparam
+!infra/main.example.bicepparam
+
+# A deployment's dashboard config and theme, copied in to preview them: they belong in its private deployment repository.
+dashboard/prototype/public/config.json
+dashboard/prototype/public/theme/
+
+# Local build output for the SharePoint archive reader.
+dashboard/archive-reader/bin/
+dashboard/archive-reader/obj/

@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Operator action: move flagged files to the recycle bin",
+    "quality_profile": "showcase",
+    "output": ".archify/sequence-operator-action-20261112-135653/operator-action.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/jurekpolok/sharepoint-manager.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "343f8fcdf93e98e0e824c2de3c2def97324b942f"
+    }
+  },
+  "participants": [
+    {
+      "id": "operator",
+      "type": "external",
+      "icon": "person",
+      "label": "Operator",
+      "sublabel": "browser",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/app.py",
+          "line": 144,
+          "end_line": 157,
+          "label": "confirm route"
+        }
+      ]
+    },
+    {
+      "id": "dash",
+      "type": "backend",
+      "label": "Dashboard",
+      "sublabel": "backend",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 106,
+          "end_line": 137,
+          "label": "start"
+        },
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 140,
+          "end_line": 177,
+          "label": "finish"
+        }
+      ]
+    },
+    {
+      "id": "entra",
+      "type": "security",
+      "label": "Entra ID",
+      "sublabel": "operator app",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 210,
+          "end_line": 233,
+          "label": "code redeemed, claims checked"
+        }
+      ]
+    },
+    {
+      "id": "findings",
+      "type": "database",
+      "label": "spmfindings",
+      "sublabel": "state table",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 295,
+          "end_line": 312,
+          "label": "open finding and eTag"
+        }
+      ]
+    },
+    {
+      "id": "actionlog",
+      "type": "database",
+      "label": "SPM_Actions_CL",
+      "sublabel": "action log",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 248,
+          "end_line": 265,
+          "label": "rows before and after"
+        },
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 352,
+          "end_line": 368,
+          "label": "own data collection rule"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "external",
+      "label": "Microsoft Graph",
+      "sublabel": "as the operator",
+      "sources": [
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 235,
+          "end_line": 246,
+          "label": "the DELETE"
+        },
+        {
+          "path": "dashboard/backend/spmdash/actions.py",
+          "line": 336,
+          "end_line": 349,
+          "label": "only drive item deletes"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 156,
+      "to": 310,
+      "label": "Confirm"
+    },
+    {
+      "from": 330,
+      "to": 648,
+      "label": "Operator sign-in"
+    },
+    {
+      "from": 668,
+      "to": 956,
+      "label": "Log, move, log"
+    },
+    {
+      "from": 976,
+      "to": 1116,
+      "label": "Result"
+    }
+  ],
+  "messages": [
+    {
+      "from": "operator",
+      "to": "dash",
+      "y": 170,
+      "label": "POST /api/actions/recycle",
+      "note": "Custom header, JSON body, SPM.Operator role, at most 50 files"
+    },
+    {
+      "from": "dash",
+      "to": "operator",
+      "y": 244,
+      "label": "signInUrl",
+      "variant": "return",
+      "note": "Request kept 10 minutes with PKCE verifier, state and nonce"
+    },
+    {
+      "from": "operator",
+      "to": "entra",
+      "y": 344,
+      "label": "sign in to operator app",
+      "variant": "security",
+      "note": "Assignment required; Conditional Access applies"
+    },
+    {
+      "from": "entra",
+      "to": "operator",
+      "y": 418,
+      "label": "redirect with code",
+      "variant": "return"
+    },
+    {
+      "from": "operator",
+      "to": "dash",
+      "y": 448,
+      "label": "GET /api/actions/callback"
+    },
+    {
+      "from": "dash",
+      "to": "entra",
+      "y": 478,
+      "label": "code + federated assertion",
+      "variant": "security",
+      "note": "No secret: a managed identity token is the client credential"
+    },
+    {
+      "from": "entra",
+      "to": "dash",
+      "y": 552,
+      "label": "Graph token + ID token",
+      "variant": "return",
+      "note": "Same person, tenant, nonce and SPM.Operator checked; no refresh token"
+    },
+    {
+      "from": "dash",
+      "to": "findings",
+      "y": 626,
+      "label": "read finding + eTag"
+    },
+    {
+      "from": "findings",
+      "to": "dash",
+      "y": 682,
+      "label": "row, or none",
+      "variant": "return"
+    },
+    {
+      "from": "dash",
+      "to": "actionlog",
+      "y": 712,
+      "label": "write Requested rows",
+      "variant": "emphasis",
+      "note": "If this write fails, nothing is moved"
+    },
+    {
+      "from": "dash",
+      "to": "graph",
+      "y": 786,
+      "label": "DELETE item, If-Match eTag",
+      "variant": "security",
+      "note": "One call per file, stops after 150 s; never permanentDelete"
+    },
+    {
+      "from": "graph",
+      "to": "dash",
+      "y": 860,
+      "label": "204, or 412 / 404 / 403 / 423",
+      "variant": "return"
+    },
+    {
+      "from": "dash",
+      "to": "actionlog",
+      "y": 890,
+      "label": "write result rows",
+      "variant": "emphasis",
+      "note": "The token is dropped first"
+    },
+    {
+      "from": "dash",
+      "to": "operator",
+      "y": 990,
+      "label": "303 to /?action=id",
+      "variant": "return"
+    },
+    {
+      "from": "operator",
+      "to": "dash",
+      "y": 1020,
+      "label": "GET /api/actions/{id}"
+    },
+    {
+      "from": "dash",
+      "to": "operator",
+      "y": 1050,
+      "label": "result per file",
+      "variant": "return",
+      "note": "Kept 30 minutes, only for the same person"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "What limits the action",
+      "items": [
+        "The Graph token is delegated: it can do no more than the operator's own SharePoint rights",
+        "If-Match on the eTag from the scan: a file changed since then is skipped (412)",
+        "A file with no open finding is not touched (NotFlagged)",
+        "The only write call is DELETE on one drive item, which moves it to the site's recycle bin"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Result codes",
+      "items": [
+        "204 Moved; 412 Changed; 404 Gone; 401 or 403 NoAccess; 423 Locked; 429 or 5xx Busy",
+        "No answer in 10 s: NoAnswer, outcome unknown, check the recycle bin",
+        "Files not reached within 150 s: NotTried"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Afterwards",
+      "items": [
+        "Moved or gone files are hidden from the lists for 3 hours, until scans drop them",
+        "The app log gets result codes only, never file names"
+      ]
+    }
+  ]
+}

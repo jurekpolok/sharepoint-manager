@@ -1,0 +1,15 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "SPM_TENANT_HOST": "contoso.sharepoint.com",
+    "SPM_STATE_TABLE_ENDPOINT": "https://<account>.table.core.windows.net",
+    "SPM_DCR_ENDPOINT": "https://<dcr-endpoint>.ingest.monitor.azure.com",
+    "SPM_DCR_IMMUTABLE_ID": "dcr-<id>",
+    "SPM_SITE_ALLOWLIST": "https://contoso.sharepoint.com/sites/pilot-1",
+    "SPM_PILOT_PROBES": "true",
+    "SPM_HOURLY_SCHEDULE": "0 5 * * * *",
+    "SPM_DAILY_SCHEDULE": "0 30 2 * * *"
+  }
+}

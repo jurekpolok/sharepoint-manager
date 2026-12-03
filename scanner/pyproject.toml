@@ -1,0 +1,10 @@
+[project]
+name = "spm-scanner"
+version = "0.3.0"
+description = "SharePoint Manager: read-only SharePoint inventory scanner"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

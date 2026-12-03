@@ -1,0 +1,46 @@
+/* The scales app.css uses: spacing, type, radii, icon sizes and motion. Neutral values in the default font; a theme
+   stylesheet may redefine any of them. Colours are not here: they come from HeroUI's theme variables. */
+
+:root {
+  --space-half: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-half: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* font shorthands: weight size/line-height family */
+  --text-body-sm: 400 12px/16px var(--font-sans);
+  --text-body-md: 400 14px/20px var(--font-sans);
+  --text-body-lg: 400 16px/24px var(--font-sans);
+  --text-label-xs: 500 12px/14px var(--font-sans);
+  --text-label-sm: 500 14px/16px var(--font-sans);
+  --text-heading-sm: 600 14px/16px var(--font-sans);
+  --text-heading-md: 600 16px/20px var(--font-sans);
+  --text-heading-lg: 600 20px/24px var(--font-sans);
+  --text-heading-xl: 600 24px/28px var(--font-sans);
+  --text-heading-3xl: 600 36px/40px var(--font-sans);
+  --text-heading-4xl: 600 48px/56px var(--font-sans);
+
+  --border-width-1: 1px;
+  --border-radius-2xs: 0.125rem;
+  --border-radius-xs: 0.25rem;
+  --border-radius-sm: 0.375rem;
+  --border-radius-md: 0.5rem;
+  --border-radius-full: 999px;
+
+  --icon-size-xs: 1rem;
+  --icon-size-sm: 1.25rem;
+  --icon-size-md: 1.5rem;
+  --icon-size-lg: 2rem;
+
+  --control-min-height: 2.5rem;
+  --transition-duration: 0.2s;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+}

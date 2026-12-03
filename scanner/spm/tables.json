@@ -1,0 +1,219 @@
+{
+  "description": "Log Analytics custom tables for SharePoint Manager. Single source of truth: infra/main.bicep creates the tables and DCR streams from this file, and the scanner's tests check every emitted record against it.",
+  "tables": [
+    {
+      "name": "SPM_RunLog_CL",
+      "retentionInDays": 365,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "RunId", "type": "string" },
+        { "name": "RunType", "type": "string" },
+        { "name": "Status", "type": "string" },
+        { "name": "DurationSec", "type": "real" },
+        { "name": "LibrariesProcessed", "type": "int" },
+        { "name": "LibrariesBaseline", "type": "int" },
+        { "name": "LibrariesResync", "type": "int" },
+        { "name": "LibrariesFailed", "type": "int" },
+        { "name": "ItemsProcessed", "type": "long" },
+        { "name": "Requests", "type": "long" },
+        { "name": "EstimatedRU", "type": "long" },
+        { "name": "Throttled", "type": "int" },
+        { "name": "Errors", "type": "int" },
+        { "name": "Notes", "type": "string" },
+        { "name": "Probes", "type": "dynamic" }
+      ]
+    },
+    {
+      "name": "SPM_SiteStorage_CL",
+      "retentionInDays": 730,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "RunId", "type": "string" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "StorageUsedBytes", "type": "long" },
+        { "name": "StorageQuotaBytes", "type": "long" },
+        { "name": "RecycleBinBytes", "type": "long" },
+        { "name": "Source", "type": "string" }
+      ]
+    },
+    {
+      "name": "SPM_Changes_CL",
+      "retentionInDays": 730,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "RunId", "type": "string" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "DriveId", "type": "string" },
+        { "name": "Category", "type": "string" },
+        { "name": "CreatedCount", "type": "long" },
+        { "name": "CreatedBytes", "type": "long" },
+        { "name": "ModifiedCount", "type": "long" },
+        { "name": "ModifiedNetBytes", "type": "long" },
+        { "name": "DeletedCount", "type": "long" },
+        { "name": "DeletedBytes", "type": "long" }
+      ]
+    },
+    {
+      "name": "SPM_FileEvents_CL",
+      "retentionInDays": 90,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "RunId", "type": "string" },
+        { "name": "EventId", "type": "string" },
+        { "name": "EventType", "type": "string" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "DriveId", "type": "string" },
+        { "name": "ItemId", "type": "string" },
+        { "name": "FileName", "type": "string" },
+        { "name": "WebUrl", "type": "string" },
+        { "name": "Extension", "type": "string" },
+        { "name": "Category", "type": "string" },
+        { "name": "SizeBytes", "type": "long" },
+        { "name": "IsLarge", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "SPM_Findings_CL",
+      "retentionInDays": 90,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "SnapshotDate", "type": "datetime" },
+        { "name": "FindingType", "type": "string" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "DriveId", "type": "string" },
+        { "name": "ItemId", "type": "string" },
+        { "name": "FileName", "type": "string" },
+        { "name": "WebUrl", "type": "string" },
+        { "name": "Extension", "type": "string" },
+        { "name": "Category", "type": "string" },
+        { "name": "SizeBytes", "type": "long" },
+        { "name": "LastModified", "type": "datetime" },
+        { "name": "DuplicateGroup", "type": "string" },
+        { "name": "VersionCount", "type": "int" },
+        { "name": "VersionBytes", "type": "long" },
+        { "name": "FirstSeen", "type": "datetime" },
+        { "name": "UrlAsOf", "type": "datetime" },
+        { "name": "ApprovedUntil", "type": "datetime" },
+        { "name": "ApprovalRef", "type": "string" }
+      ]
+    },
+    {
+      "name": "SPM_Sites_CL",
+      "retentionInDays": 730,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "SnapshotDate", "type": "datetime" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "SiteUrl", "type": "string" },
+        { "name": "SiteTitle", "type": "string" },
+        { "name": "Template", "type": "string" },
+        { "name": "IsGroupConnected", "type": "boolean" },
+        { "name": "LastContentActivity", "type": "datetime" },
+        { "name": "IsStale", "type": "boolean" },
+        { "name": "StorageUsedBytes", "type": "long" },
+        { "name": "FileBytes", "type": "long" },
+        { "name": "VersionOverheadBytes", "type": "long" },
+        { "name": "VersionOverheadSource", "type": "string" },
+        { "name": "RecycleBinBytes", "type": "long" },
+        { "name": "FileCount", "type": "long" },
+        { "name": "LibraryCount", "type": "int" },
+        { "name": "NonStandardLibraries", "type": "int" },
+        { "name": "VersionHeavyLibraries", "type": "int" },
+        { "name": "SiteVersionPolicyMode", "type": "string" },
+        { "name": "SiteMajorVersionLimit", "type": "int" },
+        { "name": "IsSiteVersionCompliant", "type": "boolean" },
+        { "name": "Growth1dBytes", "type": "long" },
+        { "name": "GrowthUsualBytes", "type": "long" },
+        { "name": "IsGrowthAnomaly", "type": "boolean" },
+        { "name": "ColdBytes", "type": "long" },
+        { "name": "BytesByCategory", "type": "dynamic" },
+        { "name": "FilesByType", "type": "dynamic" },
+        { "name": "TopExtensions", "type": "dynamic" },
+        { "name": "ChecksFailed", "type": "dynamic" },
+        { "name": "ArchiveStatus", "type": "string" },
+        { "name": "LastScannedAt", "type": "datetime" }
+      ]
+    },
+    {
+      "name": "SPM_Libraries_CL",
+      "retentionInDays": 365,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "SnapshotDate", "type": "datetime" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "DriveId", "type": "string" },
+        { "name": "ListId", "type": "string" },
+        { "name": "LibraryName", "type": "string" },
+        { "name": "SubsiteUrl", "type": "string" },
+        { "name": "ItemCount", "type": "long" },
+        { "name": "FileBytes", "type": "long" },
+        { "name": "FileCount", "type": "long" },
+        { "name": "StorageBytes", "type": "long" },
+        { "name": "VersionBytes", "type": "long" },
+        { "name": "IsVersionHeavy", "type": "boolean" },
+        { "name": "VersioningEnabled", "type": "boolean" },
+        { "name": "MajorVersionLimit", "type": "int" },
+        { "name": "MinorVersionsEnabled", "type": "boolean" },
+        { "name": "VersionPolicyMode", "type": "string" },
+        { "name": "IsVersionCompliant", "type": "boolean" },
+        { "name": "ScanState", "type": "string" }
+      ]
+    },
+    {
+      "name": "SPM_Tenant_CL",
+      "retentionInDays": 730,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "SnapshotDate", "type": "datetime" },
+        { "name": "UsedBytes", "type": "long" },
+        { "name": "UsedSource", "type": "string" },
+        { "name": "SitesRead", "type": "int" },
+        { "name": "SitesNotRead", "type": "int" },
+        { "name": "SitesExcluded", "type": "int" },
+        { "name": "IsComplete", "type": "boolean" },
+        { "name": "InScopeUsedBytes", "type": "long" },
+        { "name": "QuotaBytes", "type": "long" },
+        { "name": "PercentUsed", "type": "real" },
+        { "name": "QuotaSource", "type": "string" },
+        { "name": "QuotaConfirmedDate", "type": "datetime" },
+        { "name": "SiteCount", "type": "int" },
+        { "name": "FileBytes", "type": "long" },
+        { "name": "RecycleFirstStageBytes", "type": "long" },
+        { "name": "RecycleSecondStageBytes", "type": "long" }
+      ]
+    },
+    {
+      "name": "SPM_RecycleBins_CL",
+      "retentionInDays": 730,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "SnapshotDate", "type": "datetime" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "FirstStageItems", "type": "long" },
+        { "name": "FirstStageBytes", "type": "long" },
+        { "name": "FirstStageOldestDays", "type": "int" },
+        { "name": "SecondStageItems", "type": "long" },
+        { "name": "SecondStageBytes", "type": "long" },
+        { "name": "SecondStageOldestDays", "type": "int" },
+        { "name": "Status", "type": "string" }
+      ]
+    },
+    {
+      "name": "SPM_Actions_CL",
+      "retentionInDays": 365,
+      "columns": [
+        { "name": "TimeGenerated", "type": "datetime" },
+        { "name": "ActionId", "type": "string" },
+        { "name": "ActorUpn", "type": "string" },
+        { "name": "Action", "type": "string" },
+        { "name": "SiteId", "type": "string" },
+        { "name": "DriveId", "type": "string" },
+        { "name": "ItemId", "type": "string" },
+        { "name": "FileName", "type": "string" },
+        { "name": "SizeBytes", "type": "long" },
+        { "name": "Result", "type": "string" },
+        { "name": "ErrorCode", "type": "string" }
+      ]
+    }
+  ]
+}

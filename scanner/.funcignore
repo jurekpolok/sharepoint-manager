@@ -1,0 +1,12 @@
+.venv
+.pytest_cache
+__pycache__
+tests
+requirements-dev.txt
+requirements-dev.in
+local.settings.json
+local.settings.example.json
+pyproject.toml
+.omc
+.coverage
+htmlcov

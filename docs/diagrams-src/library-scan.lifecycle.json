@@ -1,0 +1,252 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Scan states of one document library",
+    "quality_profile": "showcase",
+    "output": ".archify/lifecycle-library-scan-20261112-135653/library-scan-states.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/jurekpolok/sharepoint-manager.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "343f8fcdf93e98e0e824c2de3c2def97324b942f"
+    }
+  },
+  "mainPath": [
+    "new",
+    "baseline",
+    "ready"
+  ],
+  "states": [
+    {
+      "id": "new",
+      "type": "start",
+      "label": "New",
+      "sublabel": "library just listed",
+      "step": "01",
+      "sources": [
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 176,
+          "end_line": 182,
+          "label": "library first recorded"
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "type": "active",
+      "label": "Baseline",
+      "sublabel": "first full enumeration",
+      "step": "02",
+      "sources": [
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 142,
+          "end_line": 155,
+          "label": "start of a full pass"
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 195,
+          "end_line": 257,
+          "label": "one page processed"
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "type": "success",
+      "label": "Ready",
+      "sublabel": "changes only, every hour",
+      "step": "03",
+      "sources": [
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 118,
+          "end_line": 130,
+          "label": "deltaLink saved"
+        },
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 257,
+          "end_line": 262,
+          "label": "ready libraries go first"
+        }
+      ]
+    },
+    {
+      "id": "paused",
+      "type": "waiting",
+      "label": "Paused",
+      "sublabel": "cursor saved, run ended",
+      "sources": [
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 93,
+          "end_line": 95,
+          "label": "out of time"
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 162,
+          "end_line": 165,
+          "label": "pausedAt saved"
+        }
+      ]
+    },
+    {
+      "id": "resync",
+      "type": "active",
+      "label": "Resync",
+      "sublabel": "full pass, new generation",
+      "sources": [
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 100,
+          "end_line": 108,
+          "label": "410: token expired"
+        },
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 317,
+          "end_line": 348,
+          "label": "mark-and-sweep"
+        }
+      ]
+    },
+    {
+      "id": "gone",
+      "type": "neutral",
+      "label": "Gone",
+      "sublabel": "counters zeroed, findings closed",
+      "sources": [
+        {
+          "path": "scanner/spm/delta.py",
+          "line": 170,
+          "end_line": 178,
+          "label": "404 on the library"
+        },
+        {
+          "path": "scanner/spm/runs.py",
+          "line": 186,
+          "end_line": 189,
+          "label": "no longer listed"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "new",
+      "to": "baseline",
+      "label": "first scan"
+    },
+    {
+      "from": "baseline",
+      "to": "ready",
+      "label": "deltaLink reached",
+      "variant": "emphasis"
+    },
+    {
+      "from": "baseline",
+      "to": "paused",
+      "label": "time budget"
+    },
+    {
+      "from": "paused",
+      "to": "baseline",
+      "label": "next run"
+    },
+    {
+      "from": "baseline",
+      "to": "resync",
+      "label": "410 on saved link"
+    },
+    {
+      "from": "ready",
+      "to": "resync",
+      "label": "410 or reset"
+    },
+    {
+      "from": "resync",
+      "to": "ready",
+      "label": "sweep done",
+      "variant": "emphasis"
+    },
+    {
+      "from": "resync",
+      "to": "paused",
+      "label": "time budget"
+    },
+    {
+      "from": "paused",
+      "to": "resync",
+      "label": "next run"
+    },
+    {
+      "from": "baseline",
+      "to": "gone",
+      "label": "404"
+    },
+    {
+      "from": "ready",
+      "to": "gone",
+      "label": "404 or not listed"
+    },
+    {
+      "from": "resync",
+      "to": "gone",
+      "label": "404"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Full pass (baseline or resync)",
+      "items": [
+        "Every item seen is stamped with a new generation number",
+        "Counters build up separately; reports keep the last complete ones until the pass ends",
+        "At the end, items still on an older generation are swept from the index (not on the first baseline)",
+        "A page is processed first and the cursor saved after it, so a repeated page is harmless"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Ready to Resync: three causes",
+      "items": [
+        "410: the delta token expired; the scanner follows the Location header",
+        "Manual reset: an admin ran spm reset-delta for a library, a site or everything",
+        "Scheduled reset: every library gets a full pass once in 30 days, a slice each night"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Ready: incremental",
+      "items": [
+        "Follows nextLink pages until a deltaLink, then saves it",
+        "Counters change by new minus old, read from the item index",
+        "Deleted items arrive without a name: size and category come from the index",
+        "A deleted folder cascades to children still in the index"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Paused is not a stored status",
+      "items": [
+        "The library keeps status baseline or resync and gets a pausedAt time",
+        "The saved nextLink is used by the next run; if it answers 410 the full pass restarts as a resync"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Failures",
+      "items": [
+        "Access denied or another HTTP error: failures + 1, lastError saved, status unchanged",
+        "One failing library never stops the others",
+        "A read-only guard violation stops the whole run"
+      ]
+    }
+  ]
+}

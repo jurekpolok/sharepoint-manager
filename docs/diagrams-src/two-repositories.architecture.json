@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Two repositories: your values stay private, the product stays shared",
+    "locale": "en",
+    "output": ".archify/build/two-repositories.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/jurekpolok/sharepoint-manager.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0603e8c16c35d2d35c6c24de8f59f064e51ff315"
+    },
+    "legend": {
+      "entries": {
+        "database": { "label": "Your file" },
+        "backend": { "label": "Product code" },
+        "cloud": { "label": "Azure resource" },
+        "security": { "label": "Guard" }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "params", "type": "database", "label": "infra/main.bicepparam", "sublabel": "tenant, sites, quota, mailbox",
+      "pos": [40, 70], "size": [200, 60],
+      "sources": [
+        { "path": "infra/main.example.bicepparam", "line": 1, "end_line": 4, "label": "copy it, fill it in" },
+        { "path": "README.md", "line": 52, "label": "kept in your private repository" }
+      ]
+    },
+    {
+      "id": "exceptions", "type": "database", "label": "scanner/exceptions.json", "sublabel": "approved exceptions",
+      "pos": [40, 190], "size": [200, 60],
+      "sources": [
+        { "path": "schemas/settings.md", "line": 58, "end_line": 76, "label": "format" }
+      ]
+    },
+    {
+      "id": "config", "type": "database", "label": "dashboard/config.json", "sublabel": "locale, time zone, theme",
+      "pos": [40, 310], "size": [200, 60],
+      "sources": [
+        { "path": "dashboard/package.sh", "line": 1, "end_line": 5, "label": "taken by the packaging script" }
+      ]
+    },
+    {
+      "id": "terms", "type": "database", "label": "internal-terms.txt", "sublabel": "site names, domains, figures",
+      "pos": [40, 430], "size": [200, 60],
+      "sources": [
+        { "path": "tools/check-terms.sh", "line": 1, "end_line": 5, "label": "what the list is for" }
+      ]
+    },
+    {
+      "id": "bicep", "type": "backend", "label": "infra/main.bicep", "sublabel": "the template",
+      "pos": [470, 70], "size": [200, 60],
+      "sources": [
+        { "path": "infra/main.bicep", "line": 1, "end_line": 16, "label": "what it creates" }
+      ]
+    },
+    {
+      "id": "scannercode", "type": "backend", "label": "scanner/", "sublabel": "the scanner package",
+      "pos": [470, 190], "size": [200, 60],
+      "sources": [
+        { "path": "docs/deployment.md", "line": 165, "end_line": 181, "label": "copy the file in, then publish" }
+      ]
+    },
+    {
+      "id": "dashcode", "type": "backend", "label": "dashboard/", "sublabel": "backend + built frontend",
+      "pos": [470, 310], "size": [200, 60],
+      "sources": [
+        { "path": "dashboard/package.sh", "line": 14, "end_line": 22, "label": "build, add config and theme, zip" }
+      ]
+    },
+    {
+      "id": "hooks", "type": "security", "label": "tools/check-terms.sh", "sublabel": "commit hooks in your clone",
+      "pos": [470, 430], "size": [200, 60],
+      "sources": [
+        { "path": "tools/check-terms.sh", "line": 12, "end_line": 17, "label": "installed as two git hooks" }
+      ]
+    },
+    {
+      "id": "rg", "type": "cloud", "label": "Resource group", "sublabel": "identity, storage, workspace",
+      "pos": [900, 70], "size": [200, 60],
+      "sources": [
+        { "path": "docs/deployment.md", "line": 89, "end_line": 112, "label": "what-if, then deploy" }
+      ]
+    },
+    {
+      "id": "func", "type": "cloud", "label": "Function App", "sublabel": "runs the scanner",
+      "pos": [900, 190], "size": [200, 60],
+      "sources": [
+        { "path": "infra/main.bicep", "line": 475, "end_line": 532 }
+      ]
+    },
+    {
+      "id": "webapp", "type": "cloud", "label": "Web app", "sublabel": "serves the dashboard",
+      "pos": [900, 310], "size": [200, 60],
+      "sources": [
+        { "path": "infra/modules/dashboard.bicep", "line": 98, "end_line": 140 }
+      ]
+    }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Your private deployment repository", "wraps": ["params", "exceptions", "config", "terms"], "pad": 20 },
+    { "kind": "region", "label": "This repository: the product", "wraps": ["bicep", "scannercode", "dashcode", "hooks"], "pad": 20 },
+    { "kind": "region", "label": "Your Azure subscription", "wraps": ["rg", "func", "webapp"], "pad": 20 }
+  ],
+  "connections": [
+    { "from": "params", "to": "bicep", "label": "parameters", "variant": "emphasis" },
+    { "from": "bicep", "to": "rg", "label": "what-if, then create", "variant": "emphasis" },
+    { "from": "exceptions", "to": "scannercode", "label": "copied before publish" },
+    { "from": "scannercode", "to": "func", "label": "func publish", "variant": "emphasis" },
+    { "from": "config", "to": "dashcode", "label": "added by package.sh" },
+    { "from": "dashcode", "to": "webapp", "label": "az webapp deploy", "variant": "emphasis" },
+    { "from": "terms", "to": "hooks", "label": "read by the hooks", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Start with one command",
+      "items": [
+        "tools/new-deployment.sh ../your-org-spm your-tenant creates the private repository with all four files and blank records",
+        "It points the parameter file at this product and installs the commit hooks in your clone"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What never crosses over",
+      "items": [
+        "Nothing from your private repository is committed to the product",
+        "The hooks stop a commit whose files or message hold a term from your list",
+        "The copy of exceptions.json in scanner/ is only there for the publish"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Also in your private repository",
+      "items": [
+        "Your records: change request, risk register, privacy statement, deploy checklist",
+        "An optional theme folder next to config.json"
+      ]
+    }
+  ]
+}
