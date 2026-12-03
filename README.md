@@ -49,15 +49,11 @@ The scanner only reads. It keeps its state in Table Storage and its history in a
 
 ## Screenshots
 
-All screenshots show the dashboard's built-in sample data for a made-up tenant.
+All screenshots show the dashboard's built-in sample data for a made-up tenant. The dashboard also has views for sites, recycle bins, changes, governance checks and the scanner's runs.
 
 **Overview.** Tenant storage split into current files, version history and recycle bins against the quota, what needs attention, and storage over 90 days.
 
 ![The overview: a ring of tenant storage at 91% of the quota, a needs-attention list with flagged files, duplicates, old versions and stale sites, and a 90-day storage chart.](docs/images/screenshots/overview.webp)
-
-**Sites.** Every site with its storage, 7-day growth, share of old versions, last change and flags.
-
-![The list of sites with storage bars, 7-day growth sparklines, version share, last change and flags such as fast growth, stale and versions.](docs/images/screenshots/sites.webp)
 
 **Flagged files.** Very large files, files untouched for two years, files with many old versions and likely duplicates, filtered by type and site, each with a link to open it in SharePoint.
 
@@ -66,10 +62,6 @@ All screenshots show the dashboard's built-in sample data for a made-up tenant.
 **Likely duplicates.** Groups of identical files, how many copies there are, where they are and the space the extra copies take.
 
 ![Likely duplicates: totals for groups, files and extra space, and a table of duplicate groups with their copies and the sites they are in.](docs/images/screenshots/duplicates.webp)
-
-**Governance.** Sites unchanged for six months, libraries off the version standard, empty sites and very large libraries.
-
-![Governance: tabs for stale sites, version standard, empty sites and very large libraries, with a table of stale sites and their last content change.](docs/images/screenshots/governance.webp)
 
 ## Run it for your organisation
 
