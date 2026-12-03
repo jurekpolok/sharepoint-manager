@@ -1,5 +1,7 @@
 # SharePoint Manager
 
+![SharePoint Manager: the dashboard's overview on a laptop and a phone.](docs/images/screenshots/cover.webp)
+
 An insight tool for one Microsoft 365 tenant's SharePoint: where the storage goes, flagged and duplicate files, version history, recycle bins, growth and governance checks.
 
 The scanner only reads. The dashboard is read-only too, unless you turn on its operator action: an operator can then move flagged files to their site's recycle bin, with their own SharePoint rights. Nothing is ever deleted permanently, and no app identity gets write access to SharePoint.
@@ -44,6 +46,22 @@ SharePoint Manager comes with no warranty and no support: it is provided as is, 
 The scanner only reads. It keeps its state in Table Storage and its history in a Log Analytics workspace, and the dashboard reads both. The one path that changes SharePoint is the optional operator action, which moves flagged files to the recycle bin with the operator's own rights.
 
 [docs/system-diagrams.html](docs/system-diagrams.html) has the full set on one page: this overview, the scan states of a library, the checks, the data model, the operator action step by step, and the deployment steps. GitHub shows the source of an HTML file, so download it and open it in a browser. The diagrams were drawn from the code of the first public version; regenerate them when the design changes.
+
+## Screenshots
+
+All screenshots show the dashboard's built-in sample data for a made-up tenant. The dashboard also has views for sites, recycle bins, changes, governance checks and the scanner's runs.
+
+**Overview.** Tenant storage split into current files, version history and recycle bins against the quota, what needs attention, and storage over 90 days.
+
+![The overview: a ring of tenant storage at 91% of the quota, a needs-attention list with flagged files, duplicates, old versions and stale sites, and a 90-day storage chart.](docs/images/screenshots/overview.webp)
+
+**Flagged files.** Very large files, files untouched for two years, files with many old versions and likely duplicates, filtered by type and site, each with a link to open it in SharePoint.
+
+![Flagged files: a table of large video and project files with their site and library, size, last change, first seen and flags.](docs/images/screenshots/files.webp)
+
+**Likely duplicates.** Groups of identical files, how many copies there are, where they are and the space the extra copies take.
+
+![Likely duplicates: totals for groups, files and extra space, and a table of duplicate groups with their copies and the sites they are in.](docs/images/screenshots/duplicates.webp)
 
 ## Run it for your organisation
 
