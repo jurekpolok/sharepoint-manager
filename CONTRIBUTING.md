@@ -50,7 +50,7 @@ Every pull request runs these four checks ([.github/workflows/tests.yml](.github
 ## Things that trip people up
 
 - **Table schemas.** `schemas/tables.json` is the source. `scanner/spm/tables.json` is a copy, and a test fails when they differ: after a change run `cp schemas/tables.json scanner/spm/tables.json`. The Bicep template reads the same file, so a new column also changes the deployment.
-- **Dependencies.** Versions are pinned in the `requirements*.in` files, and the `.txt` files are generated from them with hashes. Change a pin in the `.in` file, then regenerate; the commands are at the top of `scanner/requirements.in`.
+- **Dependencies.** Versions are pinned in the `requirements*.in` files, and the `.txt` files are generated from them with hashes. Change a pin in the `.in` file, then regenerate; the commands are at the top of `scanner/requirements.in`. Dependabot proposes weekly updates for the GitHub Actions and the frontend's npm packages; for Python it opens security updates only, so routine Python updates are a regeneration with `uv pip compile`.
 - **Settings.** A new scanner setting goes into `scanner/spm/config.py`, [schemas/settings.md](schemas/settings.md) and, when the deployment sets it, `infra/main.bicep`.
 - **Microsoft behaviour that isn't documented.** Mark it "⚠ pilot" in the docs, add it to the list in [docs/api-verification.md](docs/api-verification.md), and don't rely on it until it has been measured.
 

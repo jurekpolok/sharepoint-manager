@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in the scanner, the dashboard, the templates or the docs doesn't work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Keep your organisation's data out of this issue.** Issues are public. No tenant name, site or library
+        name, file name, user name, id, real figure or screenshot of real content. Replace them with `contoso`
+        and made-up values. A security problem goes through a private report instead (see SECURITY.md).
+
+        SharePoint Manager comes with no warranty and no support. Reports are welcome and read when there is time.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options: [Scanner, Dashboard, Infrastructure (Bicep or scripts), Documentation, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.3.1, or a commit hash
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: Steps, settings (no secrets) and the error text, with your organisation's names replaced.
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue holds no names, ids, figures or screenshots from my organisation's tenant.
+          required: true
